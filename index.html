@@ -101,6 +101,7 @@ details.adult li { margin-bottom:6px; }
 /* trace boards */
 .board { display:flex; flex-direction:column; gap:14px; }
 .rowc { position:relative; border-radius:14px; background:var(--surface); border:2px solid var(--line); overflow:hidden; }
+.rowclr { position:absolute; right:6px; top:6px; z-index:3; min-height:36px; padding:4px 10px; font:600 14px/1 inherit; font-family:inherit; border:2px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); cursor:pointer; opacity:.92; }
 .rowc canvas { position:absolute; left:0; top:0; display:block; }
 .rowc canvas.draw, canvas.draw { touch-action:none; cursor:crosshair; -webkit-user-select:none; user-select:none; }
 .vhead { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
@@ -449,6 +450,8 @@ function makeBoard(rows, opt) {
         var d = mkCanvas(W, H, dpr, 'draw');
         attachDraw(d.c, d.ctx, Math.max(4, fs * 0.07));
         row.append(d.c); draws.push(d);
+        row.append(h('button', { class: 'rowclr', type: 'button', 'aria-label': 'Borrar solo esta línea', onclick: (function (dd) { return function () {
+          dd.ctx.save(); dd.ctx.setTransform(1, 0, 0, 1, 0, 0); dd.ctx.clearRect(0, 0, dd.c.width, dd.c.height); dd.ctx.restore(); }; })(d) }, '🧽 Borrar'));
       }
       el.append(row);
     });

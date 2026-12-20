@@ -1,6 +1,6 @@
 /* Service worker: guarda la app para que funcione sin internet.
    Cuando cambies index.html, sube el número de VERSION para que los aparatos descarguen la versión nueva. */
-var VERSION = 'practica-k-v6';
+var VERSION = 'practica-k-v7';
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
