@@ -11,15 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>
-:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-body { margin: 0; font: 14px system-ui, sans-serif; }
-img { max-width: 100%; }
-[hidden] { display: none !important; }
-</style>
-<title>Práctica de Kindergarten</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<title>Práctica Kínder</title>
 <style>
 /* Layout: una sola columna para el teléfono. Inicio con tarjetas de actividades; cada actividad ocupa la pantalla completa. */
 :root {
@@ -107,7 +99,7 @@ details.adult li { margin-bottom:6px; }
 .panel { background:var(--surface); border:2px solid var(--line); border-radius:20px; padding:14px; margin-bottom:14px; }
 
 /* trace boards */
-.board { display:flex; flex-direction:column; gap:10px; }
+.board { display:flex; flex-direction:column; gap:14px; }
 .rowc { position:relative; border-radius:14px; background:var(--surface); border:2px solid var(--line); overflow:hidden; }
 .rowc canvas { position:absolute; left:0; top:0; display:block; }
 .rowc canvas.draw, canvas.draw { touch-action:none; cursor:crosshair; -webkit-user-select:none; user-select:none; }
@@ -192,7 +184,6 @@ details.adult li { margin-bottom:6px; }
 </style>
 </head>
 <body>
-
 
 <div class="wrap">
   <div class="top">
@@ -395,13 +386,14 @@ function paintRules(ctx, w, top, mid, base) {
   ctx.strokeStyle = css('--rulemid'); ctx.setLineDash([7, 6]);
   ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke(); ctx.setLineDash([]);
 }
+var LSP = 0.16;
 function paintText(ctx, text, x, y, fs, color) {
   ctx.font = fs + 'px ' + fontFam(); ctx.textBaseline = 'alphabetic';
   for (var i = 0; i < text.length; i++) {
     var ch = text[i];
     ctx.fillStyle = (ch !== ch.toLowerCase()) ? css('--cap') : color;
     ctx.fillText(ch, x, y);
-    x += ctx.measureText(ch).width + 1;
+    x += ctx.measureText(ch).width + fs * LSP;
   }
 }
 function attachDraw(cv, ctx, lw) {
@@ -439,11 +431,11 @@ function makeBoard(rows, opt) {
     var mc = document.createElement('canvas').getContext('2d');
     mc.font = '100px ' + fontFam();
     var texts = rows.filter(function (r) { return r.text; }).map(function (r) { return r.text; }).concat(opt.fit || []);
-    var fs = opt.max || 60;
-    texts.forEach(function (t) { fs = Math.min(fs, (W - 30) / (mc.measureText(t).width / 100)); });
+    var fs = opt.max || 90;
+    texts.forEach(function (t) { fs = Math.min(fs, (W - 36) / (mc.measureText(t).width / 100 + t.length * LSP)); });
     if (!texts.length) fs = Math.min(fs, W / 9);
     fs = Math.floor(fs);
-    var H = Math.round(fs * 1.8), base = Math.round(fs * 1.32);
+    var H = Math.round(fs * 2.5), base = Math.round(fs * 1.7);
     var top = base - Math.round(fs * 0.74), mid = base - Math.round(fs * 0.52);
     el.replaceChildren(); draws = [];
     rows.forEach(function (r) {
@@ -455,7 +447,7 @@ function makeBoard(rows, opt) {
       row.append(bg.c);
       if (r.kind !== 'model') {
         var d = mkCanvas(W, H, dpr, 'draw');
-        attachDraw(d.c, d.ctx, Math.max(5, fs * 0.1));
+        attachDraw(d.c, d.ctx, Math.max(4, fs * 0.07));
         row.append(d.c); draws.push(d);
       }
       el.append(row);
@@ -522,9 +514,9 @@ function sNombre() {
     { key: 'copiar', label: 'Copiar', lead: 'Copia tu nombre mirando el modelo.' },
     { key: 'sola', label: 'Yo sola', lead: 'Escribe tu nombre completo sin modelo. Cada nombre empieza con mayúscula.' }
   ], function (mode) {
-    if (mode === 'repasar') return { rows: words.map(function (t) { return { text: t, kind: 'trace' }; }), max: 64 };
-    if (mode === 'copiar') return { rows: [].concat.apply([], words.map(function (t) { return [{ text: t, kind: 'model' }, { kind: 'blank' }]; })), max: 64 };
-    return { rows: words.map(function (t, i) { return { kind: 'blank', label: i === 0 ? 'Nombre' : 'Apellido' }; }), fit: words, max: 64 };
+    if (mode === 'repasar') return { rows: words.map(function (t) { return { text: t, kind: 'trace' }; }), max: 120 };
+    if (mode === 'copiar') return { rows: [].concat.apply([], words.map(function (t) { return [{ text: t, kind: 'model' }, { kind: 'blank' }]; })), max: 120 };
+    return { rows: words.map(function (t, i) { return { kind: 'blank', label: i === 0 ? 'Nombre' : 'Apellido' }; }), fit: words, max: 120 };
   });
 }
 
@@ -536,9 +528,9 @@ function sOraciones() {
     { key: 'copiar', label: 'Copiar', lead: 'Copia cada línea debajo del modelo.' },
     { key: 'inventar', label: 'Inventar', lead: 'Un adulto dice una oración y tú la escribes. Empieza con mayúscula.' }
   ], function (mode) {
-    if (mode === 'repasar') return { rows: flat.map(function (t) { return { text: t, kind: 'trace' }; }), max: 60 };
-    if (mode === 'copiar') return { rows: [].concat.apply([], flat.map(function (t) { return [{ text: t, kind: 'model' }, { kind: 'blank' }]; })), max: 60 };
-    return { rows: [1, 2, 3].map(function (i) { return { kind: 'blank', label: 'Mi oración ' + i + ' (puedes usar varias líneas)' }; }), fit: ['Mamá me quiere'], max: 60 };
+    if (mode === 'repasar') return { rows: flat.map(function (t) { return { text: t, kind: 'trace' }; }), max: 110 };
+    if (mode === 'copiar') return { rows: [].concat.apply([], flat.map(function (t) { return [{ text: t, kind: 'model' }, { kind: 'blank' }]; })), max: 110 };
+    return { rows: [1, 2, 3].map(function (i) { return { kind: 'blank', label: 'Mi oración ' + i + ' (puedes usar varias líneas)' }; }), fit: ['Mamá me quiere'], max: 110 };
   });
 }
 
@@ -546,7 +538,7 @@ function sVocales() {
   $app.append(h('p', { class: 'lead' }, 'Toca el dibujo para escuchar la palabra. Repasa la letra y luego escríbela tú.'));
   VOW.forEach(function (v) {
     var l = v.toLowerCase(), w = WORDS[VPIC[v]];
-    var board = makeBoard([{ text: v + ' ' + l + ' ' + v + ' ' + l + ' ' + v, kind: 'trace' }, { kind: 'blank' }], { max: 70 });
+    var board = makeBoard([{ text: v + ' ' + l + ' ' + v + ' ' + l + ' ' + v, kind: 'trace' }, { kind: 'blank' }], { max: 120 });
     var sec = h('section', { class: 'panel' },
       h('div', { class: 'vhead' },
         h('div', { class: 'vbig', style: 'color:' + vcol(v) }, v + l),
@@ -898,10 +890,10 @@ function sDictado() {
       return;
     }
     var ch = items[i], isUp = ch !== ch.toLowerCase();
-    var dpr = Math.min(window.devicePixelRatio || 1, 3), SW = Math.min(400, document.documentElement.clientWidth - 32), SH_ = 310;
-    var bg = mkCanvas(SW, SH_, dpr); var base = 228, fs = 160;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3), SW = Math.min(520, document.documentElement.clientWidth - 32), SH_ = 400;
+    var bg = mkCanvas(SW, SH_, dpr); var base = 300, fs = 220;
     paintRules(bg.ctx, SW, base - fs * 0.74, base - fs * 0.52, base);
-    var dl = mkCanvas(SW, SH_, dpr, 'draw'); attachDraw(dl.c, dl.ctx, 12);
+    var dl = mkCanvas(SW, SH_, dpr, 'draw'); attachDraw(dl.c, dl.ctx, 14);
     var holder = h('div', { style: 'position:relative;width:' + SW + 'px;height:' + SH_ + 'px;max-width:100%;border-radius:16px;border:2px solid var(--line);background:var(--surface);overflow:hidden;margin:0 auto' }, bg.c, dl.c);
     [bg.c, dl.c].forEach(function (c) { c.style.cssText += ';position:absolute;left:0;top:0;border:0'; });
     function clr() { dl.ctx.save(); dl.ctx.setTransform(1, 0, 0, 1, 0, 0); dl.ctx.clearRect(0, 0, dl.c.width, dl.c.height); dl.ctx.restore(); }
@@ -1218,7 +1210,7 @@ function sDibujo() {
   er.addEventListener('click', function () { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 26; Array.prototype.forEach.call(pal.children, function (x) { x.style.outline = 'none'; }); });
   pal.append(er);
   setColor(colors[3], pal.children[3]);
-  var board = makeBoard([{ kind: 'blank', label: 'Escribe sobre tu dibujo' }, { kind: 'blank' }], { max: 40, fit: ['Me gusta mi gato'] });
+  var board = makeBoard([{ kind: 'blank', label: 'Escribe sobre tu dibujo' }, { kind: 'blank' }], { max: 110, fit: ['Mi gato'] });
   var done1 = h('button', { class: 'btn primary', type: 'button', onclick: function () { markDone('dibujo', 'dibujo'); toast('¡Qué bonito dibujo!'); } }, 'Ya dibujé y escribí');
   var rub = h('div', { class: 'panel' }, h('b', {}, 'Para el adulto: ¿cómo lo hizo?'));
   var opts = [['3', 'Dibuja y escribe con significado'], ['2', 'Dibuja o escribe sin significado'], ['1', 'Escribe trazos']];
