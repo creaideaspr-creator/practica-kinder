@@ -11,6 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <title>Práctica Kínder</title>
 <style>
 /* Layout: una sola columna para el teléfono. Inicio con tarjetas de actividades; cada actividad ocupa la pantalla completa. */
@@ -20,7 +24,7 @@
   --ok:#1b8a60; --bad:#cf4a46; --star:#f0aa1a;
   --va:#d94a40; --ve:#b86e00; --vi:#1b8a60; --vo:#2f68c9; --vu:#7c4cc0;
   --font:'Andika','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;
-  --display:'Fredoka','Andika','Comic Sans MS',system-ui,sans-serif;
+  --display:'Andika','Comic Sans MS',system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -88,6 +92,8 @@ details.adult li { margin-bottom:6px; }
 .chips { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; }
 .chip { border:2px solid var(--line); background:var(--surface); border-radius:999px; padding:9px 16px; min-height:44px; font-weight:700; font-size:16px; }
 .chip[aria-pressed="true"] { background:var(--vo); border-color:var(--vo); color:#fff; }
+.guide { margin:6px 0 12px; } .gtip { margin:0 0 6px; font-size:16px; color:var(--muted); } .gpair { display:flex; gap:10px; } .gcell { flex:1; min-width:0; border:2px solid var(--line); border-radius:14px; background:var(--surface); padding:6px; text-align:center; } .gcap { font-size:13px; font-weight:700; color:var(--muted); letter-spacing:.04em; } .gsvg { width:100%; max-height:220px; display:block; }
+.abcstrip { gap:6px; } .abcchip { padding:6px 10px; min-height:40px; font-size:16px; }
 .chip .tick { margin-left:6px; color:var(--ok); }
 .chip[aria-pressed="true"] .tick { color:#fff; }
 .actions { display:flex; gap:10px; margin-top:12px; }
@@ -230,6 +236,7 @@ var ACTS = [
   {id:'nombre', t:'Mi nombre', s:'Traza y escribe tu nombre completo', total:3, c:'--vo', g:'Kai', grp:'Nombre y vocales'},
   {id:'oraciones', t:'Oraciones', s:'Empiezan con mayúscula', total:3, c:'--va', g:'Mi.', grp:'Nombre y vocales'},
   {id:'vocales', t:'Conozco las vocales', s:'Di el sonido y repasa cada letra', total:5, c:'--vi', g:'Aa', grp:'Nombre y vocales'},
+  {id:'abecedario', t:'El abecedario', s:'Traza cada letra y escucha su sonido', total:27, c:'--vo', g:'Zz', grp:'Nombre y vocales'},
   {id:'parear', t:'Parea con el sonido', s:'Une cada dibujo con su vocal', total:3, c:'--vu', g:'A–', grp:'Nombre y vocales'},
   {id:'encierra', t:'Encuentra las vocales', s:'Toca solo las vocales', total:5, c:'--ve', g:'a o', grp:'Nombre y vocales'},
   {id:'inicial', t:'¿Con qué vocal empieza?', s:'Escucha el primer sonido', total:3, c:'--vo', g:'A?', grp:'Nombre y vocales'},
@@ -548,6 +555,7 @@ function sVocales() {
         h('button', { class: 'pic', type: 'button', 'aria-label': 'Escuchar ' + w.w, onclick: function () { say(w.w); } },
           h('span', { class: 'e' }, w.e), h('span', { class: 'w' }, w.w))
       ),
+      glyphGuide(v),
       board.el,
       h('div', { class: 'actions' },
         h('button', { class: 'btn small', type: 'button', onclick: function () { board.clear(); } }, 'Borrar'),
@@ -559,6 +567,140 @@ function sVocales() {
     );
     $app.append(sec);
   });
+}
+
+/* ---------- guía de trazo: por dónde empezar y en qué orden ---------- */
+var O_ = 'M35 10 C5 10 5 90 35 90 C65 90 65 10 35 10';
+var BOWL_ = 'M48 56 C40 42 14 42 14 68 C14 94 40 94 48 80';
+var TIL_ = 'M20 -4 C26 -12 32 -10 36 -6 C40 -2 46 -2 52 -10';
+var STK = {
+  A:['M35 10 L15 90','M35 10 L55 90','M23 63 L47 63'], B:['M18 10 V90','M18 10 H36 C54 10 54 48 36 50 H18','M18 50 H38 C58 50 58 90 38 90 H18'],
+  C:['M54 22 C46 8 16 8 16 50 C16 92 46 92 54 78'], D:['M18 10 V90','M18 10 H32 C62 10 62 90 32 90 H18'],
+  E:['M18 10 V90','M18 10 H52','M18 50 H46','M18 90 H52'], F:['M18 10 V90','M18 10 H52','M18 50 H46'],
+  G:['M54 22 C46 8 16 8 16 50 C16 92 50 94 54 66 H36'], H:['M18 10 V90','M52 10 V90','M18 50 H52'],
+  I:['M35 10 V90','M22 10 H48','M22 90 H48'], J:['M44 10 V68 C44 94 16 94 14 70'],
+  K:['M18 10 V90','M52 10 L18 54','M30 42 L54 90'], L:['M18 10 V90 H50'], M:['M12 90 V10 L35 62 L58 10 V90'],
+  N:['M16 90 V10 L54 90 V10'], Ñ:['M16 90 V10 L54 90 V10', TIL_], O:[O_], P:['M18 10 V90','M18 10 H36 C56 10 56 50 36 52 H18'],
+  Q:[O_,'M38 70 L58 98'], R:['M18 10 V90','M18 10 H36 C56 10 56 50 36 52 H18','M34 52 L54 90'],
+  S:['M52 22 C44 8 18 10 18 28 C18 48 52 48 52 70 C52 92 24 92 16 76'], T:['M14 10 H56','M35 10 V90'],
+  U:['M16 10 V62 C16 98 54 98 54 62 V10'], V:['M12 10 L35 90 L58 10'], W:['M8 10 L22 90 L35 36 L48 90 L62 10'],
+  X:['M16 10 L54 90','M54 10 L16 90'], Y:['M14 10 L35 50','M56 10 L35 50 V90'], Z:['M16 10 H54 L16 90 H54'],
+  a:[BOWL_,'M50 44 V90'], b:['M18 10 V90','M18 62 C30 40 56 46 56 68 C56 92 30 96 18 76'], c:['M50 54 C40 40 14 44 14 68 C14 94 40 94 50 82'],
+  d:[BOWL_,'M50 10 V90'], e:['M16 68 H52 C52 44 14 40 14 68 C14 94 40 94 50 82'], f:['M50 18 C40 6 28 8 28 24 V90','M14 44 H46'],
+  g:[BOWL_,'M50 44 V104 C50 126 26 126 16 114'], h:['M18 10 V90','M18 56 C28 40 52 42 52 62 V90'],
+  i:['M35 44 V90','M35 24 V25'], j:['M35 44 V108 C35 124 22 126 14 118','M35 24 V25'], k:['M18 10 V90','M50 44 L18 70','M30 62 L52 90'],
+  l:['M35 10 V90'], m:['M16 44 V90','M16 58 C20 40 38 40 38 58 V90','M38 58 C42 40 58 40 58 58 V90'],
+  n:['M18 44 V90','M18 58 C26 40 52 42 52 62 V90'], ñ:['M18 44 V90','M18 58 C26 40 52 42 52 62 V90', TIL_.replace(/-?\d+(\.\d+)?(?= |$)/g, function (m) { return m; })],
+  o:['M35 44 C8 44 8 92 35 92 C62 92 62 44 35 44'], p:['M18 44 V124','M18 60 C30 40 56 46 56 68 C56 94 30 96 18 78'],
+  q:[BOWL_,'M50 44 V124'], r:['M18 44 V90','M18 60 C24 42 40 40 52 48'],
+  s:['M48 52 C40 40 18 42 18 56 C18 70 48 66 48 80 C48 96 22 94 16 82'], t:['M30 16 V80 C30 92 40 94 50 88','M14 44 H48'],
+  u:['M16 44 V74 C16 96 48 96 50 72','M50 44 V90'], v:['M14 44 L35 90 L56 44'], w:['M8 44 L20 90 L35 56 L50 90 L62 44'],
+  x:['M16 44 L54 90','M54 44 L16 90'], y:['M14 44 L35 90','M56 44 L36 100 C30 118 22 124 14 118'], z:['M16 44 H54 L16 90 H54']
+};
+STK['ñ'][2] = 'M20 22 C26 14 32 16 36 20 C40 24 46 24 52 16';
+STK['Ñ'][1] = 'M20 -4 C26 -12 32 -10 36 -6 C40 -2 46 -2 52 -10';
+function guideSvg(ch) {
+  var st = STK[ch]; if (!st) return null;
+  var tall = /[bdfhklt]/.test(ch) || ch !== ch.toLowerCase();
+  var svg = '<svg viewBox="-2 -28 74 170" class="gsvg" role="img" aria-label="Cómo escribir la ' + ch + '">' +
+    '<line x1="0" y1="10" x2="70" y2="10" stroke="var(--line)" stroke-width="1.5"/><line x1="0" y1="44" x2="70" y2="44" stroke="#e8a0a0" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="0" y1="90" x2="70" y2="90" stroke="var(--line)" stroke-width="1.5"/>';
+  st.forEach(function (d) { svg += '<path d="' + d + '" fill="none" stroke="var(--model)" stroke-opacity=".55" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'; });
+  st.forEach(function (d) { svg += '<path class="gl" d="' + d + '" pathLength="1" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:1"/>'; });
+  var pts = [];
+  st.forEach(function (d, k) {
+    var m = /^M\s*(-?[\d.]+)\s+(-?[\d.]+)/.exec(d), x = +m[1], y = +m[2], tries = 0;
+    function near() { return pts.some(function (q) { return Math.abs(q[0] - x) < 15 && Math.abs(q[1] - y) < 15; }); }
+    while (near() && tries++ < 4) { x += 11; y -= 12; }
+    pts.push([x, y]);
+    svg += '<g class="gdot"><circle cx="' + x + '" cy="' + y + '" r="8" fill="#1b8a60" stroke="#fff" stroke-width="1.5"/><text x="' + x + '" y="' + (y + 4.2) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Andika,sans-serif">' + (k + 1) + '</text></g>';
+  });
+  return svg + '</svg>';
+}
+function glyphGuide(base) {
+  var wrap = h('div', { class: 'guide' });
+  var pair = h('div', { class: 'gpair' });
+  var chars = [base.toUpperCase(), base.toLowerCase()];
+  chars.forEach(function (c) {
+    var cell = h('div', { class: 'gcell' }, h('div', { class: 'gcap' }, c === c.toLowerCase() ? 'minúscula' : 'MAYÚSCULA'));
+    var box = h('div', {}); box.innerHTML = guideSvg(c) || ''; cell.append(box); pair.append(cell);
+  });
+  var timers = [];
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    var paths = wrap.querySelectorAll('.gl'), dots = wrap.querySelectorAll('.gdot');
+    Array.prototype.forEach.call(paths, function (p) { p.style.transition = 'none'; p.style.strokeDashoffset = '1'; });
+    Array.prototype.forEach.call(dots, function (d) { d.style.opacity = '1'; });
+    chars.forEach(function (c, ci) {
+      var ps = pair.children[ci].querySelectorAll('.gl'), t = 150;
+      Array.prototype.forEach.call(ps, function (p, k) {
+        timers.push(setTimeout(function () { p.style.transition = 'stroke-dashoffset .9s ease-in-out'; p.style.strokeDashoffset = '0'; }, t));
+        t += 1100;
+      });
+    });
+  }
+  wrap.append(h('p', { class: 'gtip' }, 'El punto verde 1 es donde empiezas. Sigue los números en orden.'), pair,
+    h('div', { class: 'actions' }, h('button', { class: 'btn small primary', type: 'button', onclick: play }, '▶ Ver cómo se escribe')));
+  wrap.play = play;
+  return wrap;
+}
+
+var ABC = [
+  ['a','✈️','avión','a'],['b','🐳','ballena','ba'],['c','🏠','casa','ca'],['d','🎲','dado','da'],['e','🐘','elefante','e'],
+  ['f','🍓','fresa','fa'],['g','🐱','gato','ga'],['h','🍦','helado',''],['i','🦎','iguana','i'],['j','🦒','jirafa','ja'],
+  ['k','🐨','koala','ka'],['l','🌙','luna','la'],['m','✋','mano','ma'],['n','☁️','nube','na'],['ñ','🍍','piña','ña'],
+  ['o','🐻','oso','o'],['p','🦆','pato','pa'],['q','🧀','queso','que'],['r','🐸','rana','rra'],['s','☀️','sol','sa'],
+  ['t','🍅','tomate','ta'],['u','🍇','uvas','u'],['v','🐄','vaca','va'],['w','🧇','wafle','gua'],['x','🎹','xilófono','ks'],
+  ['y','⛵','yate','ya'],['z','👞','zapato','sa']
+];
+var ABCNAME = { 'ñ': 'eñe' };
+function sAbecedario() {
+  var idx = 0, myToken = token;
+  var box = h('div', {}); $app.append(box);
+  function nameOf(l) { return ABCNAME[l] || LNAME[l] || l; }
+  function speakLetter(a) {
+    var l = a[0], list = ['La letra ' + nameOf(l)];
+    if (l === 'h') list.push('La hache no suena. Como en ' + a[2]);
+    else if (l === 'x') list.push('Suena ks. Como en ' + a[2]);
+    else if (/[aeiou]/.test(l)) list.push('Suena ' + l + '. Como en ' + a[2]);
+    else list.push('Suena ' + a[3] + '. Como en ' + a[2]);
+    if (!settings.sound || !ttsOK) { say(list.join('. ')); return; }
+    speakSeq(list, 350, function () {});
+  }
+  function draw() {
+    box.replaceChildren();
+    var a = ABC[idx], l = a[0], U = l.toUpperCase();
+    var strip = h('div', { class: 'chips abcstrip' });
+    ABC.forEach(function (x, k) {
+      var done = (progress.abecedario || []).indexOf(x[0]) >= 0;
+      strip.append(h('button', { class: 'chip abcchip', type: 'button', 'aria-pressed': k === idx ? 'true' : 'false', 'aria-label': 'Letra ' + x[0],
+        onclick: function () { idx = k; draw(); window.scrollTo(0, 0); speakLetter(ABC[idx]); } },
+        U_(x[0]), done ? h('span', { class: 'tick' }, '✓') : null));
+    });
+    function U_(c) { return c.toUpperCase() + c; }
+    var board = makeBoard([{ text: U + ' ' + U + ' ' + U, kind: 'trace' }, { text: l + ' ' + l + ' ' + l, kind: 'trace' },
+      { kind: 'blank', label: 'Escribe ' + U + ' y ' + l + ' tú' }], { max: 120 });
+    var guide = glyphGuide(l); setTimeout(function () { if (myToken === token && guide.isConnected) guide.play(); }, 500);
+    var col = ['--va', '--ve', '--vi', '--vo', '--vu'][idx % 5];
+    box.append(h('p', { class: 'lead' }, 'Toca la letra para escuchar su nombre y su sonido. Luego repásala con el dedo.'), strip,
+      h('section', { class: 'panel' },
+        h('div', { class: 'vhead' },
+          h('div', { class: 'vbig', style: 'color:var(' + col + ')' }, U + l),
+          h('button', { class: 'pic', type: 'button', 'aria-label': 'Escuchar ' + a[2], onclick: function () { say(a[2]); } },
+            h('span', { class: 'e' }, a[1]), h('span', { class: 'w' }, a[2]))),
+        h('div', { class: 'actions', style: 'margin-bottom:12px' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { speakLetter(a); } }, '🔊 Nombre y sonido')),
+        guide,
+        board.el,
+        h('div', { class: 'actions' },
+          h('button', { class: 'btn small', type: 'button', onclick: function () { board.clear(); } }, 'Borrar todo'),
+          h('button', { class: 'btn small primary', type: 'button', onclick: function () {
+            markDone('abecedario', l); toast('¡Muy bien con la ' + U + l + '!');
+            if (idx < ABC.length - 1) { idx++; draw(); window.scrollTo(0, 0); speakLetter(ABC[idx]); } else draw();
+          } }, 'Listo ✓ Siguiente'))),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn', type: 'button', disabled: idx === 0 ? 'disabled' : null, onclick: function () { if (idx > 0) { idx--; draw(); window.scrollTo(0, 0); speakLetter(ABC[idx]); } } }, '← Anterior'),
+        h('button', { class: 'btn', type: 'button', disabled: idx === ABC.length - 1 ? 'disabled' : null, onclick: function () { if (idx < ABC.length - 1) { idx++; draw(); window.scrollTo(0, 0); speakLetter(ABC[idx]); } } }, 'Siguiente →')));
+  }
+  draw();
 }
 
 function sParear() {
@@ -1019,9 +1161,8 @@ var DESC_CRIT = [
   { id:'sentimientos', t:'Expresa sentimientos o ideas' }
 ];
 function sDescribe() {
-  var scene = h('div', { class: 'panel', style: 'text-align:center;font-size:44px;line-height:1.25;letter-spacing:4px' },
-    h('div', {}, '☀️ ☁️ 🐦 🦋'), h('div', {}, '🌳 🛝 🌳'), h('div', {}, '👧 🧒 👦 ⚽'), h('div', {}, '🚲 🧸 🌼'));
-  scene.setAttribute('role', 'img'); scene.setAttribute('aria-label', 'Un parque con niños jugando');
+  var scene = h('div', { class: 'panel', style: 'padding:6px' }); scene.innerHTML = '<svg viewBox="0 0 400 270" width="100%" role="img" aria-label="Un parque con niños jugando" style="display:block;border-radius:14px"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec9ff"/><stop offset="1" stop-color="#d9f0ff"/></linearGradient></defs><rect width="400" height="270" fill="url(#skyg)"/><g><circle cx="338" cy="46" r="26" fill="#ffd84a"/><line x1="372.0" y1="46.0" x2="382.0" y2="46.0" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="362.0" y1="70.0" x2="369.1" y2="77.1" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="338.0" y1="80.0" x2="338.0" y2="90.0" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="314.0" y1="70.0" x2="306.9" y2="77.1" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="304.0" y1="46.0" x2="294.0" y2="46.0" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="314.0" y1="22.0" x2="306.9" y2="14.9" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="338.0" y1="12.0" x2="338.0" y2="2.0" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/><line x1="362.0" y1="22.0" x2="369.1" y2="14.9" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/></g><g fill="#fff"><circle cx="80" cy="50" r="16"/><circle cx="98" cy="42" r="20"/><circle cx="120" cy="50" r="16"/><rect x="64" y="50" width="72" height="16" rx="8"/></g><g fill="#fff"><circle cx="210" cy="34" r="16"/><circle cx="228" cy="26" r="20"/><circle cx="250" cy="34" r="16"/><rect x="194" y="34" width="72" height="16" rx="8"/></g><path d="M0 150 Q90 105 190 140 T400 125 V270 H0Z" fill="#7bcf6b"/><path d="M0 175 Q120 150 250 170 T400 165 V270 H0Z" fill="#5fba54"/><path d="M170 270 Q200 215 250 190 L275 192 Q235 220 235 270Z" fill="#e8d3a2"/><g transform="translate(40 170) scale(1)"><rect x="-6" y="-30" width="12" height="40" rx="3" fill="#8a5a2b"/><circle cx="0" cy="-48" r="28" fill="#2e8f4a"/><circle cx="-20" cy="-34" r="20" fill="#34a055"/><circle cx="20" cy="-34" r="20" fill="#34a055"/><circle cx="8" cy="-56" r="9" fill="#e5473f"/><circle cx="-14" cy="-44" r="8" fill="#e5473f"/></g><g transform="translate(360 160) scale(0.9)"><rect x="-6" y="-30" width="12" height="40" rx="3" fill="#8a5a2b"/><circle cx="0" cy="-48" r="28" fill="#2e8f4a"/><circle cx="-20" cy="-34" r="20" fill="#34a055"/><circle cx="20" cy="-34" r="20" fill="#34a055"/><circle cx="8" cy="-56" r="9" fill="#e5473f"/><circle cx="-14" cy="-44" r="8" fill="#e5473f"/></g><g><rect x="96" y="108" width="6" height="62" fill="#c24b3a"/><rect x="128" y="108" width="6" height="62" fill="#c24b3a"/><rect x="92" y="104" width="46" height="8" rx="3" fill="#e5473f"/><path d="M134 108 L190 172" stroke="#f0b429" stroke-width="12" stroke-linecap="round"/><path d="M134 108 L190 172" stroke="#ffd45e" stroke-width="6" stroke-linecap="round"/><path d="M100 112 L98 170 M114 112 L112 170" stroke="#8c3a2f" stroke-width="3"/></g><g><path d="M290 175 L310 100 L330 175 M330 175 L350 100 L370 175" stroke="#2f68c9" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="298" y1="100" x2="362" y2="100" stroke="#2f68c9" stroke-width="6" stroke-linecap="round"/><path d="M318 100 V150 M342 100 V150" stroke="#555" stroke-width="2"/><rect x="311" y="148" width="38" height="6" rx="3" fill="#8a5a2b"/></g><g><path d="M250 30 L268 52 L250 76 L232 52 Z" fill="#e5473f"/><path d="M250 30 L250 76 M232 52 H268" stroke="#fff" stroke-width="1.5"/><path d="M250 76 Q240 100 255 118" stroke="#555" fill="none" stroke-width="1.5"/><path d="M247 88 l-6 4 6 3 M252 100 l7 -3 -6 -4" stroke="#2f68c9" stroke-width="2.5" fill="none"/></g><path d="M150 70 q8 -8 16 0 q8 -8 16 0 M185 90 q6 -6 12 0 q6 -6 12 0" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/><g><rect x="141" y="206" width="8" height="26" rx="3" fill="#5b7fd1"/><rect x="151" y="206" width="8" height="26" rx="3" fill="#5b7fd1"/><ellipse cx="145" cy="232" rx="7" ry="3.5" fill="#3b3b4f"/><ellipse cx="155" cy="232" rx="7" ry="3.5" fill="#3b3b4f"/><path d="M136 210 L140 184 H160 L164 210 Z" fill="#e8559a"/><path d="M139 188 L128 170" stroke="#f1c9a5" stroke-width="6" stroke-linecap="round"/><path d="M161 188 L172 170" stroke="#f1c9a5" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="174" r="13" fill="#f1c9a5"/><path d="M137 172 A13 13 0 0 1 163 172 Q150 165 137 172 Z" fill="#4a2c17"/><circle cx="135" cy="176" r="5" fill="#4a2c17"/><circle cx="165" cy="176" r="5" fill="#4a2c17"/><circle cx="145.5" cy="174" r="1.8" fill="#222"/><circle cx="154.5" cy="174" r="1.8" fill="#222"/><path d="M145 180 Q150 185 155 180" stroke="#a33" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><g><rect x="196" y="218" width="8" height="26" rx="3" fill="#3b4a7a"/><rect x="206" y="218" width="8" height="26" rx="3" fill="#3b4a7a"/><ellipse cx="200" cy="244" rx="7" ry="3.5" fill="#3b3b4f"/><ellipse cx="210" cy="244" rx="7" ry="3.5" fill="#3b3b4f"/><rect x="194" y="196" width="22" height="26" rx="6" fill="#2f9e6b"/><path d="M194 200 L183 182" stroke="#8d5a3b" stroke-width="6" stroke-linecap="round"/><path d="M216 200 L227 182" stroke="#8d5a3b" stroke-width="6" stroke-linecap="round"/><circle cx="205" cy="186" r="13" fill="#8d5a3b"/><path d="M192 184 A13 13 0 0 1 218 184 Q205 177 192 184 Z" fill="#1c1008"/><circle cx="200.5" cy="186" r="1.8" fill="#222"/><circle cx="209.5" cy="186" r="1.8" fill="#222"/><path d="M200 192 Q205 197 210 192" stroke="#a33" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><g><rect x="291" y="210" width="8" height="26" rx="3" fill="#444"/><rect x="301" y="210" width="8" height="26" rx="3" fill="#444"/><ellipse cx="295" cy="236" rx="7" ry="3.5" fill="#3b3b4f"/><ellipse cx="305" cy="236" rx="7" ry="3.5" fill="#3b3b4f"/><rect x="289" y="188" width="22" height="26" rx="6" fill="#f0a030"/><path d="M289 192 L283 210" stroke="#e9b98f" stroke-width="6" stroke-linecap="round"/><path d="M311 192 L317 210" stroke="#e9b98f" stroke-width="6" stroke-linecap="round"/><circle cx="300" cy="178" r="13" fill="#e9b98f"/><path d="M287 176 A13 13 0 0 1 313 176 Q300 169 287 176 Z" fill="#b5651d"/><circle cx="295.5" cy="178" r="1.8" fill="#222"/><circle cx="304.5" cy="178" r="1.8" fill="#222"/><path d="M295 184 Q300 189 305 184" stroke="#a33" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><g><circle cx="248" cy="252" r="11" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M248 244 l5 4 -2 6 h-6 l-2 -6z" fill="#333"/></g><g transform="translate(345 250)"><ellipse cx="0" cy="-12" rx="20" ry="11" fill="#c98a4b"/><circle cx="-20" cy="-20" r="10" fill="#c98a4b"/><ellipse cx="-27" cy="-26" rx="4" ry="8" fill="#8a5a2b" transform="rotate(20 -27 -26)"/><circle cx="-23" cy="-21" r="1.8" fill="#222"/><circle cx="-29" cy="-18" r="2.4" fill="#222"/><rect x="-14" y="-4" width="5" height="12" rx="2" fill="#c98a4b"/><rect x="10" y="-4" width="5" height="12" rx="2" fill="#c98a4b"/><path d="M19 -16 q12 -10 8 -22" stroke="#c98a4b" stroke-width="5" fill="none" stroke-linecap="round"/></g><g><line x1="30" y1="240" x2="30" y2="254" stroke="#2e8f4a" stroke-width="2.5"/><circle cx="36.0" cy="240.0" r="4" fill="#ff6fa5"/><circle cx="31.9" cy="245.7" r="4" fill="#ff6fa5"/><circle cx="25.1" cy="243.5" r="4" fill="#ff6fa5"/><circle cx="25.1" cy="236.5" r="4" fill="#ff6fa5"/><circle cx="31.9" cy="234.3" r="4" fill="#ff6fa5"/><circle cx="30" cy="240" r="3" fill="#f08a1c"/></g><g><line x1="55" y1="258" x2="55" y2="272" stroke="#2e8f4a" stroke-width="2.5"/><circle cx="61.0" cy="258.0" r="4" fill="#ffd84a"/><circle cx="56.9" cy="263.7" r="4" fill="#ffd84a"/><circle cx="50.1" cy="261.5" r="4" fill="#ffd84a"/><circle cx="50.1" cy="254.5" r="4" fill="#ffd84a"/><circle cx="56.9" cy="252.3" r="4" fill="#ffd84a"/><circle cx="55" cy="258" r="3" fill="#f08a1c"/></g><g><line x1="100" y1="250" x2="100" y2="264" stroke="#2e8f4a" stroke-width="2.5"/><circle cx="106.0" cy="250.0" r="4" fill="#ff6fa5"/><circle cx="101.9" cy="255.7" r="4" fill="#ff6fa5"/><circle cx="95.1" cy="253.5" r="4" fill="#ff6fa5"/><circle cx="95.1" cy="246.5" r="4" fill="#ff6fa5"/><circle cx="101.9" cy="244.3" r="4" fill="#ff6fa5"/><circle cx="100" cy="250" r="3" fill="#f08a1c"/></g><g><line x1="375" y1="262" x2="375" y2="276" stroke="#2e8f4a" stroke-width="2.5"/><circle cx="381.0" cy="262.0" r="4" fill="#ffffff"/><circle cx="376.9" cy="267.7" r="4" fill="#ffffff"/><circle cx="370.1" cy="265.5" r="4" fill="#ffffff"/><circle cx="370.1" cy="258.5" r="4" fill="#ffffff"/><circle cx="376.9" cy="256.3" r="4" fill="#ffffff"/><circle cx="375" cy="262" r="3" fill="#f08a1c"/></g><g><line x1="270" y1="262" x2="270" y2="276" stroke="#2e8f4a" stroke-width="2.5"/><circle cx="276.0" cy="262.0" r="4" fill="#ffd84a"/><circle cx="271.9" cy="267.7" r="4" fill="#ffd84a"/><circle cx="265.1" cy="265.5" r="4" fill="#ffd84a"/><circle cx="265.1" cy="258.5" r="4" fill="#ffd84a"/><circle cx="271.9" cy="256.3" r="4" fill="#ffd84a"/><circle cx="270" cy="262" r="3" fill="#f08a1c"/></g><g transform="translate(60 232)" stroke="#2f68c9" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="0" cy="0" r="13"/><circle cx="38" cy="0" r="13"/><path d="M0 0 L16 -18 L34 -18 L38 0 M16 -18 L20 0 L0 0 M34 -18 L32 -26 M28 -26 H38" /></g></svg>';
+  scene.setAttribute('aria-label', 'Un parque con niños jugando');
   var list = h('div', { style: 'display:flex;flex-direction:column;gap:10px;margin-bottom:14px' });
   DESC_PROMPTS.forEach(function (p, i) {
     list.append(h('div', { class: 'panel', style: 'margin:0;display:flex;gap:10px;align-items:center' },
@@ -2105,7 +2246,7 @@ function aCambio() {
   ACTS.push({ id: 'cuerpo', t: 'Partes del cuerpo', s: 'Toca y nombra 12 partes', total: 12, c: '--va', g: '🧍', grp: 'Sociales y tecnología' });
   var colors = ['--va', '--ve', '--vi', '--vo', '--vu'];
   ACTS.forEach(function (a, n) { if (n > 12) a.c = colors[n % 5]; });
-  var ORD = ['nombre','oraciones','vocales','parear','encierra','inicial','falta','letras','mayminus','dictado','rimas','entrevista','describe','contar1','contar10','siguen','comparar','dibujo',
+  var ORD = ['nombre','oraciones','vocales','abecedario','parear','encierra','inicial','falta','letras','mayminus','dictado','rimas','entrevista','describe','contar1','contar10','siguen','comparar','dibujo',
     'suma_resta','suma_mas','descomp','patrones','fig_nombre','fig_clase','fig_dibujo','compara','reloj','monedas','grafica',
     'c_mant','c_vivos','c_materia','c_calor','c_fuerza','c_espacio','c_ambiente','cc_pr','cuerpo','soc','tecno','a_codigo','a_diferente','a_busca','a_secuencia','a_cambio','g_memo','g_rimas','g_globos','g_duelo','g_figuras','g_carrera'];
   ACTS.sort(function (a, b) { return ORD.indexOf(a.id) - ORD.indexOf(b.id); });
@@ -2174,6 +2315,7 @@ var SCREENS = {
   nombre: { f: sNombre, t: 'Mi nombre' },
   oraciones: { f: sOraciones, t: 'Oraciones' },
   vocales: { f: sVocales, t: 'Conozco las vocales' },
+  abecedario: { f: sAbecedario, t: 'El abecedario' },
   parear: { f: sParear, t: 'Parea con el sonido' },
   encierra: { f: sEncierra, t: 'Encuentra las vocales' },
   inicial: { f: sInicial, t: '¿Con qué vocal empieza?' },
