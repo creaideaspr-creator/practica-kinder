@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <title>Práctica Kínder</title>
 <style>
 /* Layout: una sola columna para el teléfono. Inicio con tarjetas de actividades; cada actividad ocupa la pantalla completa. */
@@ -1656,7 +1657,7 @@ function sPatrones() {
         if (idx > 8) return;
         if (e === seq[idx]) {
           cellEls[idx].textContent = e; idx++; mark();
-          if (idx > 8) { markDone('patrones', 'p' + order[i]); fb.textContent = '¡Completaste el patrón!'; say('¡Muy bien!'); setTimeout(function () { if (myToken === token) { i++; draw(); } }, 1300); }
+          if (idx > 8) { markDone('patrones', 'p' + order[i]); fb.textContent = '¡Completaste el patrón!'; speakSeq(['¡Muy bien!'], 0, function () { setTimeout(function () { if (myToken === token) { i++; draw(); } }, 600); }); }
         } else { shakeEl(b); fb.textContent = 'Casi. Repite el patrón desde el principio.'; }
       });
       return b;
@@ -1962,8 +1963,8 @@ function gDuelo() {
       var bt = h('button', { class: 'vb', type: 'button', style: '--c:var(--vo);height:150px;font-size:72px' }, String(v));
       bt.addEventListener('click', function () {
         if (busy) return;
-        if (v === want) { busy = true; bt.classList.add('good'); if (!tried) good++; fb.textContent = '¡Sí! ' + big + ' es mayor que ' + small + '.'; say(big + ' es mayor que ' + small); setTimeout(function () { if (myToken === token) { i++; draw(); } }, 1900); }
-        else { tried = true; bt.classList.add('no'); shakeEl(bt); fb.textContent = 'Casi. Mira otra vez.'; }
+        if (v === want) { busy = true; bt.classList.add('good'); if (!tried) good++; fb.textContent = '¡Sí! ' + big + ' es mayor que ' + small + '.'; speakSeq([big + ' es mayor que ' + small], 0, function () { setTimeout(function () { if (myToken === token) { i++; draw(); } }, 600); }); }
+        else { tried = true; bt.classList.add('no'); shakeEl(bt); fb.textContent = 'Casi. Mira otra vez.'; speakSeq([String(v), 'Casi. Mira otra vez.'], 300, function () {}); }
       });
       return bt;
     }));
@@ -1985,7 +1986,7 @@ function gFiguras() {
       bt.innerHTML = SH[k];
       bt.addEventListener('click', function () {
         if (busy) return;
-        if (k === t) { busy = true; bt.classList.add('good'); if (!tried) good++; fb.textContent = '¡Sí! Es ' + (/^(esfera)$/.test(SHN[k]) ? 'una ' : (/a$/.test(SHN[k]) || SHN[k] === 'pirámide' ? 'una ' : 'un ')) + SHN[k] + '.'; say('Es ' + SHN[k]); setTimeout(function () { if (myToken === token) { i++; draw(); } }, 1600); }
+        if (k === t) { busy = true; bt.classList.add('good'); if (!tried) good++; fb.textContent = '¡Sí! Es ' + (/^(esfera)$/.test(SHN[k]) ? 'una ' : (/a$/.test(SHN[k]) || SHN[k] === 'pirámide' ? 'una ' : 'un ')) + SHN[k] + '.'; speakSeq(['Es ' + SHN[k]], 0, function () { setTimeout(function () { if (myToken === token) { i++; draw(); } }, 600); }); }
         else { tried = true; bt.classList.add('no'); shakeEl(bt); fb.textContent = 'Esa es ' + (/a$/.test(SHN[k]) || SHN[k] === 'pirámide' ? 'una ' : 'un ') + SHN[k] + '. Sigue buscando.'; say(SHN[k]); }
       });
       return bt;
