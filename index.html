@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <title>Práctica Kínder</title>
 <style>
 /* Layout: una sola columna para el teléfono. Inicio con tarjetas de actividades; cada actividad ocupa la pantalla completa. */
@@ -1035,6 +1038,10 @@ function sDictado() {
       return;
     }
     var ch = items[i], isUp = ch !== ch.toLowerCase();
+    function sayDict(prefix) {
+      var nm = ch === 'ñ' || ch === 'Ñ' ? 'eñe' : (LNAME[ch.toLowerCase()] || ch);
+      speakSeq([(prefix || '') + nm, isUp ? 'mayúscula' : 'minúscula'], 300, function () {});
+    }
     var dpr = Math.min(window.devicePixelRatio || 1, 3), SW = Math.min(520, document.documentElement.clientWidth - 32), SH_ = 400;
     var bg = mkCanvas(SW, SH_, dpr); var base = 300, fs = 220;
     paintRules(bg.ctx, SW, base - fs * 0.74, base - fs * 0.52, base);
@@ -1050,7 +1057,7 @@ function sDictado() {
     }
     function reveal() {
       ans.replaceChildren('Era la ', h('b', { style: 'color:' + (isUp ? 'var(--cap)' : 'var(--ink)') }, ch), ' (' + (isUp ? 'mayúscula' : 'minúscula') + ')');
-      sayLetter(ch);
+      sayDict('Era la ');
       actions.replaceChildren(h('button', { class: 'btn', type: 'button', onclick: function () { clr(); ans.replaceChildren(); base0(); } }, 'Otra vez'),
         h('button', { class: 'btn primary', type: 'button', onclick: function () { ok++; i++; if (myToken === token) draw(); } }, 'Bien escrita'));
     }
@@ -1058,9 +1065,9 @@ function sDictado() {
     var dots = h('div', { class: 'dots' }, items.map(function (_, k) { return h('i', { class: k < i ? 'd' : (k === i ? 'c' : '') }); }));
     box.append(dots,
       h('p', { class: 'lead', style: 'text-align:center' }, 'Escucha la letra y escríbela ' + (isUp ? 'en MAYÚSCULA.' : 'en minúscula.')),
-      h('div', { class: 'say' }, h('button', { class: 'btn small', type: 'button', onclick: function () { sayLetter(ch); } }, 'Escuchar la letra')),
+      h('div', { class: 'say' }, h('button', { class: 'btn small', type: 'button', onclick: function () { sayDict(''); } }, 'Escuchar la letra')),
       holder, ans, actions);
-    sayLetter(ch);
+    sayDict('');
   }
   draw();
 }
@@ -1449,7 +1456,7 @@ function gr(okList) { return GR.map(function (o) { return { e: o.e, w: o.w, ok: 
 var MCS = {
   c_mant: { t: 'El mantecado', s: 'Observa y piensa qué hacer', g: '🍦', grp: 'Ciencias', items: [
     { q: 'David quiere saber si su mantecado se mantiene sólido por una hora fuera del refrigerador. ¿Qué debe hacer?', pic: '🍦', o: [T('Dejarlo dentro del refrigerador'), T('Sacarlo fuera del refrigerador y esperar una hora', 1), T('Sacarlo del refrigerador y comérselo')], ex: 'Así puede observar si se derrite.' },
-    { q: '¿Qué objeto usarías para evitar que el mantecado se derrita por completo?', o: [E('🔥', 'el horno'), E('🪭', 'el abanico'), E('🧊', 'el refrigerador', 1)], ex: 'El frío evita que se derrita.' }] },
+    { q: '¿Qué objeto usarías para evitar que el mantecado se derrita por completo?', o: [E('<svg viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true"><rect x="12" y="10" width="76" height="84" rx="6" fill="#4a4f57" stroke="#2b2e33" stroke-width="3"/><rect x="12" y="10" width="76" height="20" rx="6" fill="#363a40"/><circle cx="27" cy="20" r="5" fill="#d8dce1"/><circle cx="42" cy="20" r="5" fill="#d8dce1"/><circle cx="62" cy="20" r="5" fill="#d8dce1"/><circle cx="77" cy="20" r="5" fill="#d8dce1"/><rect x="20" y="38" width="60" height="44" rx="4" fill="#1d2024" stroke="#d8dce1" stroke-width="3"/><rect x="26" y="44" width="48" height="32" rx="2" fill="#ff9a2e" opacity=".85"/><path d="M34 70c-4-8 4-10 0-18 8 4 10 10 6 18zM50 70c-4-8 4-10 0-18 8 4 10 10 6 18zM64 70c-3-6 3-8 0-14 6 3 8 8 4 14z" fill="#ffd45e"/><rect x="24" y="31" width="52" height="3.5" rx="1.7" fill="#d8dce1"/></svg>', 'el horno'), E('<svg viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true"><g transform="translate(50 88)"><path d="M0 0 L-64.1 -37.0 A74 74 0 0 1 -50.3 -54.2 Z" fill="#f26b8a" stroke="#fff" stroke-width="1"/><path d="M0 0 L-50.3 -54.2 A74 74 0 0 1 -32.1 -66.7 Z" fill="#ffd45e" stroke="#fff" stroke-width="1"/><path d="M0 0 L-32.1 -66.7 A74 74 0 0 1 -11.0 -73.2 Z" fill="#f26b8a" stroke="#fff" stroke-width="1"/><path d="M0 0 L-11.0 -73.2 A74 74 0 0 1 11.0 -73.2 Z" fill="#ffd45e" stroke="#fff" stroke-width="1"/><path d="M0 0 L11.0 -73.2 A74 74 0 0 1 32.1 -66.7 Z" fill="#f26b8a" stroke="#fff" stroke-width="1"/><path d="M0 0 L32.1 -66.7 A74 74 0 0 1 50.3 -54.2 Z" fill="#ffd45e" stroke="#fff" stroke-width="1"/><path d="M0 0 L50.3 -54.2 A74 74 0 0 1 64.1 -37.0 Z" fill="#f26b8a" stroke="#fff" stroke-width="1"/><circle cx="0" cy="0" r="5" fill="#8a5a2b"/><rect x="-4" y="0" width="8" height="12" rx="3" fill="#8a5a2b"/></g></svg>', 'el abanico'), E('<svg viewBox="0 0 100 100" width="1em" height="1em" aria-hidden="true"><rect x="26" y="6" width="48" height="90" rx="7" fill="#e9f1f8" stroke="#6b7f93" stroke-width="3"/><line x1="26" y1="36" x2="74" y2="36" stroke="#6b7f93" stroke-width="3"/><rect x="31" y="14" width="3.5" height="16" rx="1.7" fill="#6b7f93"/><rect x="31" y="44" width="3.5" height="28" rx="1.7" fill="#6b7f93"/><g stroke="#3b8fd6" stroke-width="2.4" stroke-linecap="round"><path d="M56 49v22M45 60h22M48.5 52.5l15 15M63.5 52.5l-15 15"/></g><rect x="30" y="94" width="8" height="4" rx="1" fill="#6b7f93"/><rect x="62" y="94" width="8" height="4" rx="1" fill="#6b7f93"/></svg>', 'el refrigerador', 1)], ex: 'El frío evita que se derrita.' }] },
   c_vivos: { t: 'Seres vivos', s: 'Qué necesitan y qué partes tienen', g: '🌱', grp: 'Ciencias', items: [
     { q: '¿Cuáles son algunas necesidades de los seres vivientes para mantenerse vivos? Escoge todas.', multi: 1, o: [E('☀️', 'luz solar', 1), E('🚗', 'auto'), E('💧', 'agua', 1), E('🥪', 'alimento', 1), E('📱', 'teléfono')] },
     { q: 'Escoge los seres vivos. Hay más de uno.', multi: 1, o: [E('🪴', 'la planta', 1), E('🪨', 'la roca'), E('🦋', 'la mariposa', 1), E('🧒', 'el niño', 1), E('🚙', 'el carro'), E('🐠', 'el pez', 1)] },
@@ -1539,6 +1546,11 @@ function mcScreen(id) {
     var cols = it.cols || (allEmoji ? (opts.length === 2 || opts.length === 4 ? 2 : 3) : 1);
     var fb = h('div', { class: 'fb', 'aria-live': 'polite' }, it.multi ? 'Toca todas las que sirven y luego “Comprobar”.' : 'Escucha la pregunta y toca tu respuesta.');
     var dots = h('div', { class: 'dots' }, order.map(function (_, k) { return h('i', { class: k < i ? 'd' : (k === i ? 'c' : '') }); }));
+    function readAll() {
+      var list = [it.say || it.q].concat(opts.filter(function (o) { return !o.nolabel; }).map(function (o) { return o.w; })).map(function (t) { return String(t).replace(/\b1\s*¢/g, 'un centavo').replace(/(\d+)\s*¢/g, '$1 centavos'); });
+      if (!settings.sound || !ttsOK) { say(list.join('. ')); return; }
+      speakSeq(list, 450, function () {});
+    }
     function success() {
       busy = true; markDone(id, 'i' + idx); if (!tried) first++;
       fb.textContent = '¡Muy bien!' + (it.ex ? ' ' + it.ex : '');
@@ -1562,7 +1574,7 @@ function mcScreen(id) {
           return;
         }
         if (o.ok) { b.style.borderColor = 'var(--ok)'; b.style.background = 'color-mix(in srgb, var(--ok) 18%, var(--surface))'; success(); }
-        else { tried = true; b.style.borderColor = 'var(--bad)'; shakeEl(b); fb.textContent = 'Casi. Escucha otra vez y piensa.'; }
+        else { tried = true; b.style.borderColor = 'var(--bad)'; shakeEl(b); fb.textContent = 'Casi. Escucha otra vez y piensa.'; speakSeq(['Casi. Escucha otra vez y piensa.'], 0, function () {}); }
       });
       grid.append(b);
     });
@@ -1579,11 +1591,11 @@ function mcScreen(id) {
     }
     box.append.apply(box, [dots,
       h('p', { style: 'font-family:var(--display);font-weight:600;font-size:22px;line-height:1.25;text-align:center;margin:6px 0 10px;text-wrap:balance' }, it.q),
-      h('div', { class: 'say' },
-        h('button', { class: 'btn small', type: 'button', onclick: function () { say(it.say || it.q); } }, 'Escuchar'),
-        h('button', { class: 'btn small', type: 'button', style: 'margin-left:8px', onclick: function () { sayQueue(opts.filter(function (o) { return !o.nolabel; }).map(function (o) { return o.w; })); } }, 'Escuchar opciones')),
+      h('div', { class: 'say', style: 'flex-wrap:wrap;justify-content:center;gap:8px' },
+        h('button', { class: 'btn small', type: 'button', onclick: readAll }, 'Escuchar todo'),
+        h('button', { class: 'btn small', type: 'button', onclick: function () { say(it.say || it.q); } }, 'Solo la pregunta')),
       picNode, grid, check, fb].filter(Boolean));
-    setTimeout(function () { if (myToken === token) say(it.say || it.q); }, 200);
+    setTimeout(function () { if (myToken === token) readAll(); }, 200);
   }
   draw();
 }
